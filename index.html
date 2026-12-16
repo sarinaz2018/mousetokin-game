@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>آرنای MOUSETokin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b162c;color:#fff;font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+#app{width:100%;height:100%;display:flex;flex-direction:column}
+.top{height:42px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:4px 8px;gap:5px;background:linear-gradient(180deg,#12284f,#0a1936);border-bottom:2px solid #2b538c}
+.lvl{display:flex;align-items:center;gap:4px;flex:1;max-width:120px}
+.lvl-ic{width:22px;height:24px;border-radius:4px;background:linear-gradient(135deg,#b388ff,#5e35b1);border:1.5px solid #ffd54f;display:flex;align-items:center;justify-content:center;font-size:12px}
+.xp{flex:1;height:13px;background:#071124;border:1.5px solid #3c6aa1;border-radius:7px;overflow:hidden;position:relative}
+.xp-f{height:100%;width:40%;background:linear-gradient(90deg,#00e5ff,#2979ff)}
+.xp-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:bold}
+.res{display:flex;align-items:center;gap:3px;background:#09152b;border:1.5px solid #35588a;border-radius:12px;padding:2px 6px;font-size:11px;font-weight:bold;min-width:74px}
+.screens{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+#lobby{background:radial-gradient(circle at 50% 35%,rgba(140,90,255,.45),rgba(20,35,80,.95) 70%),linear-gradient(180deg,#2a216e,#3b2b84 42%,#233a75)}
+.banner{height:66px;margin:6px 8px 0;background:linear-gradient(135deg,#6b3fa0,#3b2670 65%,#223a70);border:2px solid #8e6cd6;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;position:relative}
+.banner .cr{font-size:38px}
+.banner .icons{display:flex;gap:5px}
+.sq{width:34px;height:34px;border-radius:8px;background:linear-gradient(180deg,#4c86d6,#224b91);border:1.5px solid #90caf9;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.sq .dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#e53935;border:1px solid #fff}
+.prof{position:absolute;left:8px;bottom:-16px;background:rgba(10,20,45,.9);border:1px solid #4a78b0;border-radius:9px;padding:2px 8px;display:flex;align-items:center;gap:6px;font-size:11px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px 4px}
+.arena-tag{font-size:12px;font-weight:bold;color:#ffd54f;text-shadow:0 2px 4px #000;margin-bottom:4px}
+.arena-box{width:160px;height:135px;border-radius:14px;background:linear-gradient(180deg,#1c3a66,#0d213f);border:3px solid #3a659c;box-shadow:0 6px 0 #071326,0 10px 18px rgba(0,0,0,.6);overflow:hidden;margin-bottom:6px}
+.arena-box svg{width:100%;height:100%}
+.tr-prog{display:flex;align-items:center;gap:6px;background:#0a162e;border:1.5px solid #35588a;border-radius:12px;padding:3px 9px;font-size:10px;font-weight:bold;color:#ffd54f}
+.tr-bar{width:75px;height:7px;background:#060e1c;border-radius:4px;overflow:hidden}
+.tr-f{height:100%;width:5%;background:linear-gradient(90deg,#42a5f5,#4dd0e1)}
+.chests{display:flex;justify-content:center;gap:6px;background:linear-gradient(180deg,#3a286e,#24184a);border:2px solid #7e57c2;border-radius:11px;padding:4px 10px;margin:0 16px 6px}
+.chest{width:36px;height:30px;border-radius:6px;background:linear-gradient(180deg,#8e24aa,#4a148c);border:1.5px solid #ce93d8;display:flex;align-items:center;justify-content:center;font-size:16px}
+.chest.g{background:linear-gradient(180deg,#ffd54f,#f57f17);border-color:#fff9c4}
+.bwrap{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 10px 8px}
+.big-btn{flex:1;max-width:180px;height:48px;border-radius:11px;background:linear-gradient(180deg,#ffd54f,#f9a825 55%,#e65100);border:2px solid #fff9c4;color:#3e2723;font-size:18px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #8d4e00}
+.big-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8d4e00}
+.circ{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#90caf9,#1565c0);border:2px solid #e3f2fd;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;position:relative;box-shadow:0 3px 8px #000}
+.circ .cb{position:absolute;bottom:-2px;left:-2px;width:18px;height:18px;line-height:16px;background:#e53935;border:1.5px solid #fff;border-radius:50%;font-size:10px;font-weight:bold;text-align:center}
+.circ.tr{background:radial-gradient(circle at 35% 30%,#e0f7fa,#80deea)}
+#col{background:linear-gradient(180deg,#132a54,#0b1832)}
+.ctabs{display:flex;background:#0d1d3a;border-bottom:2px solid #2e568f}
+.ctab{flex:1;text-align:center;padding:7px 4px;font-size:12px;font-weight:bold;color:#90a4ae;cursor:pointer}
+.ctab.on{color:#fff;background:linear-gradient(180deg,#2c5b9e,#17396c);border-bottom:3px solid #ffd54f}
+.cgrid{flex:1;overflow-y:auto;padding:7px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start}
+.cw{display:flex;flex-direction:column;gap:2px}
+.cc{position:relative;aspect-ratio:3/4;border-radius:8px;background:linear-gradient(180deg,#486fa8,#14294a);border:2px solid #88aadd;box-shadow:0 3px 0 #081733;cursor:pointer;overflow:hidden}
+.cc.leg{border-color:#ffd54f;background:linear-gradient(180deg,#b8860b,#2b1b00)}
+.cc.lock{filter:grayscale(1) brightness(.7);border-color:#4b5563}
+.cc.deck::after{content:"✓";position:absolute;top:2px;right:3px;width:14px;height:14px;line-height:12px;border-radius:50%;background:#43a047;border:1px solid #fff;font-size:9px;text-align:center}
+.drop{position:absolute;top:-1px;left:-1px;width:20px;height:22px;background:radial-gradient(circle at 35% 30%,#ff80ab,#d500f9 60%,#6a0080);clip-path:polygon(50% 0,90% 35%,100% 65%,78% 95%,50% 100%,22% 95%,0 65%,10% 35%);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;z-index:3}
+.cc svg{width:100%;height:76%;margin-top:4px}
+.lvl-s{position:absolute;bottom:0;left:0;right:0;height:16px;background:rgba(8,16,34,.85);font-size:8px;font-weight:bold;color:#ffd54f;display:flex;align-items:center;justify-content:center}
+.lock-ov{position:absolute;inset:0;background:rgba(10,14,22,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:7px;text-align:center;padding:3px;z-index:2}
+.prog{height:8px;background:#071226;border:1px solid #2c5187;border-radius:4px;overflow:hidden;position:relative}
+.prog-f{height:100%;width:50%;background:linear-gradient(90deg,#29b6f6,#4dd0e1)}
+#battle{background:#141226}
+.bwrap-c{position:absolute;inset:0 0 118px 0;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:16}
+.btop{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;padding:5px 8px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent)}
+.btimer{background:rgba(12,20,34,.88);border:1.5px solid #90caf9;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:bold}
+.bexit{pointer-events:auto;background:rgba(183,28,28,.9);border:1px solid #ff8a80;color:#fff;border-radius:6px;padding:2px 7px;font-size:10px;margin-top:3px;cursor:pointer}
+.bbot{position:absolute;bottom:0;left:0;right:0;height:118px;z-index:10;background:linear-gradient(180deg,#1d335c,#0b162c);border-top:2px solid #4a78b0;padding:4px 6px}
+.ebar{height:12px;background:#090f1e;border:1.5px solid #9c27b0;border-radius:6px;display:flex;gap:1px;padding:1px}
+.eseg{flex:1;background:#1c1438;border-radius:2px}
+.eseg.on{background:linear-gradient(180deg,#ff4081,#d500f9)}
+.hrow{display:flex;align-items:center;gap:5px;justify-content:center;margin-top:4px}
+.hslot{position:relative;height:82px;width:62px;border-radius:7px;background:linear-gradient(180deg,#486fa8,#16315e);border:2px solid #88aadd;box-shadow:0 3px 0 #081733;cursor:pointer}
+.hslot.leg{border-color:#ffd54f;background:linear-gradient(180deg,#a67c00,#2b1b00)}
+.hslot.sel{transform:translateY(-8px) scale(1.1);box-shadow:0 0 0 2px #fff,0 0 14px #ffd54f;z-index:5}
+.hslot.dis{opacity:.45;filter:grayscale(.6)}
+.hslot svg{width:100%;height:68px}
+.next{height:62px;width:44px;border-radius:6px;background:linear-gradient(180deg,#274775,#0f2342);border:1.5px solid #64b5f6;position:relative;overflow:hidden}
+.next svg{width:100%;height:48px;margin-top:10px}
+#ov{position:absolute;inset:0;background:rgba(0,0,0,.82);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:25;padding:16px;text-align:center}
+#ov.show{display:flex}
+#ov button{margin-top:10px;background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3e2723;border:2px solid #fff9c4;padding:10px 24px;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer}
+#ov .back{background:#2b394d;color:#cfd8dc;border:1px solid #64b5f6;font-size:11px;padding:6px 16px}
+.nav{height:56px;flex-shrink:0;display:flex;background:linear-gradient(180deg,#233a63,#101e37);border-top:2px solid #4c7ab5}
+.ntab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9db6d8;font-size:9px;font-weight:bold;cursor:pointer;border:none;background:transparent;position:relative}
+.ntab .ic{font-size:20px}
+.ntab.on{background:linear-gradient(180deg,#3d6fb3,#1d3b69);color:#fff}
+.panel{position:fixed;inset:0;background:rgba(9,17,32,.98);z-index:40;display:none;flex-direction:column}
+.panel.on{display:flex}
+.ptop{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:linear-gradient(180deg,#244b82,#152e54);border-bottom:2px solid #5c9ce6;font-size:13px;font-weight:bold}
+.pclose{background:#b71c1c;border:1px solid #ff8a80;color:#fff;border-radius:7px;padding:3px 9px;cursor:pointer}
+.plist{flex:1;overflow-y:auto;padding:8px}
+.sec{font-size:11px;color:#90caf9;font-weight:bold;margin:8px 4px 4px}
+.item{display:flex;align-items:center;gap:8px;background:#1b2c47;border:1px solid #35588a;border-radius:9px;padding:7px;margin-bottom:6px}
+.item.mis{background:linear-gradient(180deg,#1d3c2a,#122619);border-color:#4caf50}
+.item.ach{background:linear-gradient(180deg,#3a2a1a,#241808);border-color:#ffd54f}
+.item.theme{border-color:#ffd54f}
+.item .ic{font-size:20px;width:34px;text-align:center}
+.item .inf{flex:1;font-size:12px;font-weight:bold}
+.item .sub{font-size:9px;color:#90a4ae;font-weight:normal;margin-top:1px}
+.btn{background:linear-gradient(180deg,#42a5f5,#1976d2);color:#fff;border:none;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:bold;cursor:pointer;min-width:64px;text-align:center}
+.btn:disabled{background:#3b4759;opacity:.5}
+.btn.g{background:linear-gradient(180deg,#66bb6a,#43a047)}
+.btn.y{background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3e2723}
+.btn.r{background:linear-gradient(180deg,#e53935,#c62828)}
+.box{background:#1b2c47;border:1px solid #35588a;border-radius:9px;padding:9px;margin-bottom:7px}
+.box h3{margin:0 0 5px;font-size:12px;color:#ffd54f}
+.box p{margin:3px 0;font-size:11px;color:#cfd8dc}
+.box input{width:100%;background:#0b1628;border:1px solid #455a75;color:#fff;border-radius:7px;padding:6px;font-size:11px;margin-top:4px}
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3e2723;padding:8px 18px;border-radius:20px;font-weight:bold;font-size:11px;z-index:100;box-shadow:0 4px 12px #000;max-width:88%;text-align:center}
+#err{display:none;position:fixed;top:0;left:0;right:0;background:#b71c1c;color:#fff;padding:5px;font-size:10px;z-index:999}
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="app">
+  <div class="top">
+    <div class="lvl"><div class="lvl-ic">🃏</div><div class="xp"><div class="xp-f" id="xpf"></div><div class="xp-t" id="lvln">1</div></div></div>
+    <div class="res">🪙 <span id="tok">0</span> <span style="color:#66bb6a">+</span></div>
+    <div class="res">💎 <span id="gem">100</span> <span style="color:#66bb6a">+</span></div>
+  </div>
+  <div class="screens">
+    <div id="lobby" class="screen on">
+      <div class="banner">
+        <div class="cr">👑</div>
+        <div class="icons">
+          <div class="sq" id="btn-missions" style="background:linear-gradient(180deg,#ff7043,#d84315)">🎯<span class="dot" id="mis-dot"></span></div>
+          <div class="sq" id="btn-upg">⬆️</div>
+          <div class="sq" id="btn-withdraw" style="background:linear-gradient(180deg,#00bcd4,#00838f)">💸</div>
+          <div class="sq" id="btn-sound">🔊</div>
+        </div>
+        <div class="prof">🏆 <span id="tr">0</span> • <span id="clan-txt">بدون قبیله</span></div>
+      </div>
+      <div class="center">
+        <div class="arena-tag" id="arena-tag">میدان ۱ • مدرسه موش‌ها</div>
+        <div class="arena-box">
+          <svg viewBox="0 0 160 135">
+            <rect width="160" height="135" fill="#17365c"/>
+            <polygon points="15,70 80,25 145,70 128,118 32,118" fill="#3e5c76" stroke="#1a2738" stroke-width="2"/>
+            <polygon points="25,74 80,33 135,74 120,112 40,112" fill="#4caf50"/>
+            <path d="M20,76 Q80,86 140,74 L137,86 Q80,94 22,86 Z" fill="#1e88e5"/>
+            <rect x="42" y="72" width="16" height="20" fill="#c98a4b"/>
+            <rect x="100" y="70" width="16" height="20" fill="#c98a4b"/>
+          </svg>
+        </div>
+        <div class="tr-prog">🏆 <div class="tr-bar"><div class="tr-f" id="tr-f"></div></div> <span id="next-arena"></span></div>
+      </div>
+      <div class="chests"><div class="chest g">📦</div><div class="chest">📦</div><div class="chest">📦</div><div class="chest">📦</div></div>
+      <div class="bwrap">
+        <div class="circ" id="btn-col">🃏<div class="cb" id="deck-b">1</div></div>
+        <button class="big-btn" id="btn-battle">نبرد</button>
+        <div class="circ tr" id="btn-upg2">🎯</div>
+      </div>
+    </div>
+    <div id="col" class="screen">
+      <div class="ctabs"><div class="ctab on">مجموعه کارت‌ها</div></div>
+      <div class="cgrid" id="cgrid"></div>
+      <div style="padding:6px 10px;background:#180f2b;border-top:2px solid #6a4fa3;display:flex;justify-content:space-between;align-items:center;font-size:11px">
+        <span>⚗️ میانگین الیکسیر: <b id="avg-el">3.6</b></span>
+        <button class="btn" id="col-back">بازگشت</button>
+      </div>
+    </div>
+    <div id="shop" class="screen" style="background:linear-gradient(180deg,#15305c,#0b1a36);padding:8px;overflow-y:auto">
+      <div class="box"><h3>🎁 پیشنهاد روزانه</h3><p>با خرید، ۲۵ جام بیشتر بگیر!</p><button class="btn y" id="shop-buy" style="width:100%;margin-top:6px">خرید ۲۵ 🏆 با ۵۰ 🪙</button></div>
+      <div class="box"><h3>🎨 تم‌های آرنا</h3><div id="theme-box"></div></div>
+    </div>
+    <div id="events" class="screen" style="background:linear-gradient(180deg,#15305c,#0b1a36);padding:8px;overflow-y:auto">
+      <div class="box"><h3>⚔️ نبرد PvP</h3><button class="btn g" id="pvp-btn" style="width:100%">🎲 پیدا کردن حریف تصادفی</button></div>
+      <div class="box"><h3>🏅 رتبه شما</h3><p id="rank-txt"></p></div>
+    </div>
+    <div id="clan" class="screen" style="background:linear-gradient(180deg,#15305c,#0b1a36);padding:8px;overflow-y:auto">
+      <div class="box"><h3>🛡️ قبیله</h3><p>با عضویت یا ساخت قبیله <b>+۱۰۰ توکن</b> جایزه بگیر!</p><input id="clan-inp" placeholder="نام قبیله..."><button class="btn g" id="clan-btn" style="width:100%;margin-top:6px">ساخت / عضویت (+۱۰۰ 🪙)</button></div>
+    </div>
+    <div id="battle" class="screen">
+      <div class="bwrap-c">
+        <canvas id="cv"></canvas><canvas id="conf"></canvas>
+        <div class="btop">
+          <div style="direction:ltr;text-align:left">
+            <div id="en-name" style="font-size:11px;font-weight:bold;color:#ff8a80">👹 دشمن</div>
+            <button class="bexit" id="b-exit">✖ خروج</button>
+          </div>
+          <div class="btimer" id="btimer">2:30</div>
+        </div>
+      </div>
+      <div class="bbot"><div class="ebar" id="ebar"></div><div class="hrow" id="hrow"></div></div>
+      <div id="ov">
+        <h2 id="ov-t" style="color:#ffd54f;margin:0 0 6px">آماده‌ای؟</h2>
+        <p id="ov-d" style="font-size:12px;color:#cfd8dc"></p>
+        <button id="ov-b">شروع</button>
+        <button id="ov-back" class="back">بازگشت به لابی</button>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="ntab" data-t="shop"><span class="ic">🎁</span>فروشگاه</button>
+    <button class="ntab" data-t="col"><span class="ic">🃏</span>مجموعه</button>
+    <button class="ntab on" data-t="lobby"><span class="ic">⚔️</span>نبرد</button>
+    <button class="ntab" data-t="events"><span class="ic">📣</span>اخبار</button>
+    <button class="ntab" data-t="clan"><span class="ic">🛡️</span>قبیله</button>
+  </div>
+  <div id="upg-panel" class="panel">
+    <div class="ptop"><span id="upg-title">🎯 ماموریت‌ها و ارتقاها</span><span>🪙 <span id="upg-tok">0</span></span><button class="pclose" id="upg-close">✖</button></div>
+    <div class="plist" id="upg-list"></div>
+  </div>
+  <div id="wd-panel" class="panel">
+    <div class="ptop"><span>💸 برداشت TON</span><span>🪙 <span id="wd-tok">0</span></span><button class="pclose" id="wd-close">✖</button></div>
+    <div class="plist" id="wd-body"></div>
+  </div>
+</div>
+<script>
+/* ===== حافظه امن ===== */
+var LS=(function(){var mem={},real=null;try{real=window.localStorage;real.setItem('__t','1');real.removeItem('__t');}catch(e){real=null;}return{get:function(k){try{return real?real.getItem(k):(mem[k]!==undefined?mem[k]:null);}catch(e){return mem[k]!==undefined?mem[k]:null;}},set:function(k,v){try{if(real)real.setItem(k,String(v));else mem[k]=String(v);}catch(e){mem[k]=String(v);}},del:function(k){try{if(real)real.removeItem(k);}catch(e){}delete mem[k];}};})();
+function jget(k,def){try{var v=LS.get(k);if(v===null||v===undefined)return def;var r=JSON.parse(v);return(r===null||r===undefined)?def:r;}catch(e){LS.del(k);return def;}}
+window.onerror=function(m){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent='خطا: '+m;}};
+
+/* ===== صدا ===== */
+var ac=null,snd=true;
+function beep(fs,d){if(!snd)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();var t=ac.currentTime;fs.forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);var st=t+i*d*.7;g.gain.setValueAtTime(.001,st);g.gain.exponentialRampToValueAtTime(.15,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+d);o.start(st);o.stop(st+d+.05);});}catch(e){}}
+function sfxHit(){if(snd&&ac){try{var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+.08);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.12);}catch(e){}}}
+function toast(m,d){d=d||2400;var e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);beep([1047,1319],.08);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},d);}
+
+/* ===== داده ===== */
+var tok=parseInt(LS.get('mt_tok')||'0',10)||0;
+var tr=parseInt(LS.get('mt_tr')||'0',10)||0;
+var gem=parseInt(LS.get('mt_gem')||'100',10)||100;
+var upg=jget('mt_upg',{});
+var deck=jget('mt_deck',['mouse','archer','swarm','fireball','giant','ninja','bomber','icemage']);
+var refCards=jget('mt_refc',[]);
+var socialClaimed=jget('mt_soc',{});
+var clanBonus=LS.get('mt_clan_bonus')==='1';
+var stats=jget('mt_stats',{w:0,l:0});
+var mission=jget('mt_mission',{date:'',wins:0,claimed:false});
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function loadMission(){if(mission.date!==today()){mission={date:today(),wins:0,claimed:false};LS.set('mt_mission',JSON.stringify(mission));}}
+loadMission();
+function saveAll(){LS.set('mt_tok',tok);LS.set('mt_tr',tr);LS.set('mt_gem',gem);LS.set('mt_upg',JSON.stringify(upg));LS.set('mt_deck',JSON.stringify(deck));LS.set('mt_refc',JSON.stringify(refCards));LS.set('mt_soc',JSON.stringify(socialClaimed));LS.set('mt_stats',JSON.stringify(stats));LS.set('mt_mission',JSON.stringify(mission));}
+
+/* ===== میدان‌ها ===== */
+var ARENAS=[
+{id:1,min:0,n:'میدان ۱',s:'مدرسه موش‌ها',amb:'leaf',fa:'#d2dbd3',fb:'#bcc8bf',rv:'#2f5d6e',rl:'#7fd0f0',br:'#b58755'},
+{id:2,min:50,n:'میدان ۲',s:'دهکده سنگی',amb:'dust',fa:'#d9cdb6',fb:'#c4b59a',rv:'#5a7a8a',rl:'#9fd0e0',br:'#a8763f'},
+{id:3,min:120,n:'میدان ۳',s:'برج یخی',amb:'snow',fa:'#e8f3fa',fb:'#cfe6f5',rv:'#3f8fb8',rl:'#b3ecff',br:'#8aa9bd'},
+{id:4,min:200,n:'میدان ۴',s:'آشیانه شاهین',amb:'cloud',fa:'#cfe4f5',fb:'#b6d4ea',rv:'#6ba8d8',rl:'#d0f0ff',br:'#c9a36a'},
+{id:5,min:300,n:'میدان ۵',s:'تالار پادشاه',amb:'gold',fa:'#efe2bd',fb:'#dcc89a',rv:'#8a6b2d',rl:'#ffe082',br:'#c9973b'},
+{id:6,min:450,n:'میدان ۶',s:'قلعه اژدها',amb:'ember',fa:'#5a4a4a',fb:'#443636',rv:'#c62828',rl:'#ffb74d',br:'#7a4a2a'},
+{id:7,min:600,n:'میدان ۷',s:'برج رعد',amb:'spark',fa:'#7a6aa8',fb:'#5f4f8a',rv:'#3a2a7a',rl:'#d1c4e9',br:'#6d5c9a'},
+{id:8,min:750,n:'میدان ۸',s:'کوره آهنی',amb:'ember',fa:'#6b7078',fb:'#545a62',rv:'#7a4a2a',rl:'#ffb74d',br:'#8a6a4a'},
+{id:9,min:900,n:'میدان ۹',s:'آرنای افسانه‌ای',amb:'gold',fa:'#e8d9b5',fb:'#d4bf8a',rv:'#7e57c2',rl:'#e040fb',br:'#c99a3a'},
+{id:10,min:1100,n:'میدان ۱۰',s:'قله قهرمانان',amb:'snow',fa:'#e3e8ef',fb:'#c8d2de',rv:'#4a6a8a',rl:'#b3e5fc',br:'#b08a5a'},
+{id:11,min:1300,n:'میدان ۱۱',s:'دره آتشین',amb:'ember',fa:'#6b4a3a',fb:'#4f3328',rv:'#e65100',rl:'#ffd54f',br:'#8a5a2a'},
+{id:12,min:1500,n:'میدان ۱۲',s:'قلعه یخی',amb:'snow',fa:'#bfe3ef',fb:'#9bcede',rv:'#1c6a8a',rl:'#a0e9ff',br:'#7fa2b8'},
+{id:13,min:1750,n:'میدان ۱۳',s:'برج جادو',amb:'petal',fa:'#8a6ab8',fb:'#6a4f96',rv:'#4a2a7a',rl:'#f48fb1',br:'#7a5ca8'},
+{id:14,min:2000,n:'میدان ۱۴',s:'آسمان‌خراش ابرها',amb:'cloud',fa:'#dff0fb',fb:'#c1dbf0',rv:'#7fb9e6',rl:'#e3f6ff',br:'#d8b67a'},
+{id:15,min:2300,n:'میدان ۱۵',s:'تالار اسطوره‌ها',amb:'star',fa:'#2a2450',fb:'#1e1a3c',rv:'#5c2d91',rl:'#b388ff',br:'#6a4fa0'}
+];
+function curArena(){var a=ARENAS[0];for(var i=0;i<ARENAS.length;i++)if(tr>=ARENAS[i].min)a=ARENAS[i];return a;}
+function nextArena(){var c=curArena();for(var i=0;i<ARENAS.length;i++)if(ARENAS[i].min>c.min)return ARENAS[i];return null;}
+
+/* ===== کارت‌ها ===== */
+function cardSvg(c1,c2,id,extra){return '<svg viewBox="0 0 60 60"><defs><radialGradient id="g'+id+'" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></radialGradient></defs><ellipse cx="30" cy="54" rx="15" ry="3" fill="#000" opacity=".4"/><circle cx="30" cy="30" r="17" fill="url(#g'+id+')" stroke="#fff" stroke-width="2"/>'+(extra||'')+'<circle cx="24" cy="29" r="2.5" fill="#111"/><circle cx="36" cy="29" r="2.5" fill="#111"/></svg>';}
+var CARDS=[
+{id:'mouse',n:'موش‌دلاور',c:3,req:0,ar:1,hp:220,dmg:38,sp:58,rg:28,ar2:.8,col:'#ef5350',cnt:1,r:13,svg:cardSvg('#ff8a80','#7f0000',1,'<circle cx="16" cy="14" r="6" fill="#c62828"/><circle cx="44" cy="14" r="6" fill="#c62828"/>')},
+{id:'archer',n:'کماندار',c:3,req:0,ar:1,hp:115,dmg:32,sp:45,rg:115,ar2:.95,col:'#42a5f5',cnt:1,r:12,svg:cardSvg('#90caf9','#0d47a1',2,'<path d="M46 10 Q56 30 46 50" stroke="#ffd54f" stroke-width="3" fill="none"/>')},
+{id:'swarm',n:'انبوه موش',c:3,req:0,ar:1,hp:70,dmg:20,sp:82,rg:20,ar2:.6,col:'#ffa726',cnt:3,r:9,svg:cardSvg('#ffcc80','#e65100',3,'')},
+{id:'fireball',n:'توپ آتشین',c:4,req:0,ar:1,spell:true,dmg:165,rad:80,col:'#ff9800',cnt:0,r:0,svg:'<svg viewBox="0 0 60 60"><ellipse cx="30" cy="54" rx="18" ry="3" fill="#000" opacity=".4"/><circle cx="26" cy="30" r="16" fill="#ff5722" stroke="#7f1000" stroke-width="2"/><circle cx="24" cy="27" r="9" fill="#ffb300"/><circle cx="22" cy="25" r="4" fill="#fff59d"/><polygon points="42,30 58,20 50,30 58,38 46,36" fill="#ff7043"/></svg>'},
+{id:'giant',n:'غول سنگی',c:5,req:50,ar:2,hp:660,dmg:62,sp:26,rg:30,ar2:1.3,col:'#8d6e63',cnt:1,r:19,svg:cardSvg('#d7ccc8','#4e342e',4,'<rect x="14" y="22" width="32" height="7" rx="3" fill="#a1887f"/>')},
+{id:'ninja',n:'موش نینجا',c:4,req:50,ar:2,hp:145,dmg:85,sp:95,rg:24,ar2:.55,col:'#7e57c2',cnt:1,r:12,svg:cardSvg('#b39ddb','#1a0033',5,'<rect x="16" y="26" width="28" height="6" fill="#ffd54f"/>')},
+{id:'bomber',n:'موش بمب‌گذار',c:4,req:120,ar:3,hp:195,dmg:68,sp:50,rg:65,ar2:1.4,col:'#ff7043',cnt:1,r:14,spl:58,svg:cardSvg('#90a4ae','#101418',6,'<circle cx="48" cy="12" r="4" fill="#ff9800"/>')},
+{id:'icemage',n:'جادوگر یخی',c:4,req:120,ar:3,hp:135,dmg:26,sp:42,rg:105,ar2:1.05,col:'#26c6da',cnt:1,r:13,slow:.5,svg:cardSvg('#e0f7fa','#006064',7,'<polygon points="30,4 44,26 16,26" fill="#00acc1"/>')},
+{id:'saboteur',n:'موش خرابکار',c:5,req:200,ar:4,hp:190,dmg:28,sp:65,rg:26,ar2:1.0,col:'#fbc02d',cnt:1,r:13,vsS:3.0,svg:cardSvg('#ffe082','#8d6e00',8,'<path d="M14 20 Q30 4 46 20 Z" fill="#ffca28"/>')},
+{id:'falcon',n:'شاهین جنگی',c:7,req:200,ar:4,hp:420,dmg:95,sp:110,rg:32,ar2:.6,col:'#4dd0e1',cnt:1,r:13,vsS:1.2,leg:true,svg:cardSvg('#e0f7fa','#006064',9,'<polygon points="10,30 2,12 20,24" fill="#26c6da"/><polygon points="50,30 58,12 40,24" fill="#26c6da"/>')},
+{id:'legendary',n:'پادشاه موش‌ها',c:8,req:300,ar:5,hp:900,dmg:80,sp:38,rg:32,ar2:.85,col:'#ffd700',cnt:1,r:20,spl:70,vsS:1.8,regen:12,leg:true,svg:cardSvg('#fff9c4','#8d6e00',10,'<path d="M13 20 L16 6 L22 15 L30 3 L38 15 L44 6 L47 20 Z" fill="#ffd700" stroke="#6d5000"/>')},
+{id:'dragon',n:'اژدهای آتشین',c:8,req:450,ar:6,hp:780,dmg:70,sp:32,rg:140,ar2:1.15,col:'#e53935',cnt:1,r:22,spl:75,vsS:1.6,leg:true,svg:cardSvg('#ff8a80','#5d0a0a',11,'<polygon points="18,18 14,4 24,14" fill="#ffca28"/><polygon points="42,18 46,4 36,14" fill="#ffca28"/>')},
+{id:'lightning',n:'جادوگر رعد',c:7,req:450,ar:6,hp:300,dmg:90,sp:44,rg:100,ar2:1.2,col:'#7c4dff',cnt:1,r:14,chain:3,leg:true,svg:cardSvg('#d1c4e9','#1a0040',12,'<polygon points="30,4 44,32 16,32" fill="#5e35b1"/>')},
+{id:'cannon',n:'توپ سلطنتی',c:6,req:600,ar:7,hp:520,dmg:85,sp:34,rg:110,ar2:1.1,col:'#90a4ae',cnt:1,r:17,spl:45,svg:cardSvg('#cfd8dc','#263238',13,'<rect x="16" y="18" width="28" height="14" rx="5" fill="#37474f"/>')},
+{id:'golem',n:'غول آهنی',c:8,req:750,ar:8,hp:1100,dmg:95,sp:24,rg:34,ar2:1.4,col:'#78909c',cnt:1,r:21,spl:60,vsS:2.0,svg:cardSvg('#eceff1','#263238',14,'<rect x="14" y="18" width="32" height="26" rx="5" fill="#607d8b"/>')},
+{id:'royal',n:'فرمانده موش‌ها',c:9,req:900,ar:9,hp:1050,dmg:110,sp:40,rg:55,ar2:1.0,col:'#ab47bc',cnt:1,r:20,spl:65,vsS:2.2,leg:true,svg:cardSvg('#e1bee7','#311b92',15,'<path d="M15 20 L18 6 L30 4 L42 6 L45 20 Z" fill="#ffd54f"/>')},
+{id:'balloon',n:'موش بالن‌دار',c:5,req:1100,ar:10,hp:560,dmg:55,sp:30,rg:85,ar2:1.2,col:'#ff8f00',cnt:1,r:16,spl:45,svg:cardSvg('#ffe082','#8d4e00',16,'<ellipse cx="30" cy="20" rx="18" ry="16" fill="#ff8f00"/>')},
+{id:'barbarian',n:'موش بربر',c:5,req:1300,ar:11,hp:480,dmg:72,sp:52,rg:28,ar2:.95,col:'#d84315',cnt:1,r:15,svg:cardSvg('#ffab91','#7f1d00',17,'<rect x="18" y="26" width="24" height="5" fill="#7f1d00"/>')},
+{id:'freeze',n:'انجماد',c:4,req:1500,ar:12,spell:true,dmg:60,rad:110,slow:.35,slowD:4,col:'#80deea',cnt:0,r:0,svg:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#80deea" opacity=".5"/><line x1="30" y1="8" x2="30" y2="52" stroke="#fff" stroke-width="3"/><line x1="10" y1="20" x2="50" y2="40" stroke="#fff" stroke-width="3"/><line x1="10" y1="40" x2="50" y2="20" stroke="#fff" stroke-width="3"/></svg>'},
+{id:'prince',n:'شاهزاده موش',c:6,req:1750,ar:13,hp:620,dmg:105,sp:68,rg:34,ar2:.9,col:'#7b1fa2',cnt:1,r:16,spl:40,svg:cardSvg('#e1bee7','#2a0040',18,'<path d="M14 20 L17 6 L30 4 L43 6 L46 20 Z" fill="#ffd54f"/>')},
+{id:'rocket',n:'موشک آتشین',c:6,req:2000,ar:14,spell:true,dmg:320,rad:95,col:'#e53935',cnt:0,r:0,svg:'<svg viewBox="0 0 60 60"><g transform="rotate(-40 30 30)"><rect x="24" y="12" width="12" height="32" rx="6" fill="#eceff1"/><polygon points="24,12 36,12 30,2" fill="#e53935"/></g></svg>'},
+{id:'titan',n:'تایتان موش‌ها',c:9,req:2300,ar:15,hp:1500,dmg:130,sp:22,rg:40,ar2:1.5,col:'#ff6f00',cnt:1,r:22,spl:80,vsS:2.0,regen:18,leg:true,svg:cardSvg('#ffea00','#4a1c00',19,'<polygon points="10,24 2,8 18,16" fill="#ffca28"/><polygon points="50,24 58,8 42,16" fill="#ffca28"/>')},
+{id:'ref_legendary_1',n:'اژدهای طلایی',c:8,req:99999,ar:99,hp:1100,dmg:95,sp:34,rg:130,ar2:1.1,col:'#ffd700',cnt:1,r:22,spl:85,vsS:1.8,regen:15,leg:true,refCard:true,svg:cardSvg('#fffde7','#8d6e00',20,'<polygon points="18,16 14,2 26,12" fill="#ffea00"/>')},
+{id:'ref_legendary_2',n:'پادشاه آسمان‌ها',c:9,req:99999,ar:99,hp:1300,dmg:110,sp:50,rg:110,ar2:.9,col:'#7e57c2',cnt:1,r:19,spl:70,vsS:2.0,leg:true,refCard:true,svg:cardSvg('#e1bee7','#1a0040',21,'<polygon points="10,30 2,10 18,22" fill="#9575cd"/>')},
+{id:'ref_legendary_3',n:'خدای موش‌ها',c:10,req:99999,ar:99,hp:1800,dmg:150,sp:32,rg:45,ar2:1.2,col:'#ff6f00',cnt:1,r:24,spl:110,vsS:2.5,regen:25,leg:true,refCard:true,svg:cardSvg('#fff9c4','#4a1c00',22,'<path d="M10 20 L14 6 L30 3 L46 6 L50 20 Z" fill="#fff59d"/>')}
+];
+var LOCKED_SIL=[{c:8,ar:16,req:2600},{c:9,ar:17,req:3000},{c:10,ar:18,req:3500}];
+function getCard(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return CARDS[i];return CARDS[0];}
+function isUnlocked(c){if(c.refCard)return refCards.indexOf(c.id)!==-1;return tr>=(c.req||0);}
+function unlockedCards(){return CARDS.filter(isUnlocked);}
+function sanitizeDeck(){var v=unlockedCards().map(function(c){return c.id;});deck=deck.filter(function(id){return v.indexOf(id)!==-1;});unlockedCards().forEach(function(c){if(deck.length<8&&deck.indexOf(c.id)===-1)deck.push(c.id);});while(deck.length<4&&unlockedCards().length>0)deck.push(unlockedCards()[deck.length%unlockedCards().length].id);deck=deck.slice(0,8);}
+function cardLvl(){return Math.min(20,1+Math.floor(tr/40));}
+
+/* ===== ارتقا ===== */
+var UPGS=[
+{id:'chp',n:'جان برج پادشاه',ic:'❤️',bc:80,cm:1.55,ml:10,ef:'+15٪',pl:.15},
+{id:'dhp',n:'جان برج شاهدخت',ic:'🛡️',bc:60,cm:1.5,ml:10,ef:'+20٪',pl:.2},
+{id:'ddmg',n:'آسیب برج شاهدخت',ic:'🏹',bc:70,cm:1.55,ml:10,ef:'+15٪',pl:.15},
+{id:'cdmg',n:'آسیب برج پادشاه',ic:'🏰',bc:90,cm:1.6,ml:10,ef:'+20٪',pl:.2},
+{id:'udmg',n:'قدرت نیروها',ic:'⚔️',bc:100,cm:1.65,ml:10,ef:'+10٪',pl:.1},
+{id:'uhp',n:'جان نیروها',ic:'💚',bc:100,cm:1.65,ml:10,ef:'+10٪',pl:.1}
+];
+function upgLv(id){return parseInt(upg[id]||'0',10)||0;}
+function upgCost(u,l){return Math.round(u.bc*Math.pow(u.cm,l));}
+function upgMult(id){for(var i=0;i<UPGS.length;i++)if(UPGS[i].id===id)return 1+upgLv(id)*UPGS[i].pl;return 1;}
+
+/* ===== UI ===== */
+function updateUI(){
+  document.getElementById('tok').textContent=tok;
+  document.getElementById('gem').textContent=gem;
+  document.getElementById('tr').textContent=tr;
+  document.getElementById('lvln').textContent=Math.min(50,1+Math.floor(tr/100));
+  document.getElementById('xpf').style.width=Math.min(100,20+(tr%100))+'%';
+  document.getElementById('upg-tok').textContent=tok;
+  document.getElementById('wd-tok').textContent=tok;
+  document.getElementById('deck-b').textContent=Math.max(1,deck.length>=8?1:8-deck.length);
+  var a=curArena(),n=nextArena();
+  document.getElementById('arena-tag').textContent=a.n+' • '+a.s;
+  if(n){var sp=n.min-a.min,p=Math.max(5,Math.min(100,((tr-a.min)/sp)*100));document.getElementById('tr-f').style.width=p+'%';document.getElementById('next-arena').textContent='تا '+n.n+': '+(n.min-tr);}
+  else{document.getElementById('tr-f').style.width='100%';document.getElementById('next-arena').textContent='بالاترین میدان!';}
+  document.getElementById('clan-txt').textContent=LS.get('mt_clan')||'بدون قبیله';
+  var dot=document.getElementById('mis-dot');
+  if(dot)dot.style.display=(mission.wins>=3&&!mission.claimed)?'block':'none';
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.ntab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===id);});
+  if(id==='col')renderCol();
+  if(id==='shop')renderShop();
+  if(id==='events')renderEvents();
+  if(id==='battle')resize();
+}
+
+/* ===== کلکسیون ===== */
+function renderCol(){
+  sanitizeDeck();
+  var g=document.getElementById('cgrid');g.innerHTML='';
+  var lv=cardLvl();
+  CARDS.concat(LOCKED_SIL).forEach(function(c){
+    var fake=!c.id,un=fake?false:isUnlocked(c),inD=!fake&&deck.indexOf(c.id)!==-1;
+    var w=document.createElement('div');w.className='cw';
+    var cc=document.createElement('div');cc.className='cc'+(c.leg?' leg':'')+(inD?' deck':'')+(un?'':' lock');
+    var svg=fake?'<div style="height:76%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#555">👤</div>':c.svg;
+    cc.innerHTML='<div class="drop">'+c.c+'</div>'+svg+(un?'<div class="lvl-s">سطح '+lv+'</div>':'<div class="lock-ov"><div>🔒</div><div>میدان '+c.ar+'<br>('+c.req+' 🏆)</div></div>');
+    cc.onclick=function(){
+      if(fake||!un){toast('🔒 در میدان '+c.ar+' باز می‌شود');return;}
+      var i=deck.indexOf(c.id);
+      if(i!==-1){if(deck.length<=4){toast('❗ حداقل ۴ کارت');return;}deck.splice(i,1);}
+      else{if(deck.length>=8){toast('❗ حداکثر ۸ کارت');return;}deck.push(c.id);}
+      saveAll();renderCol();updateUI();beep([400,600],.1);
+    };
+    w.appendChild(cc);
+    var p=document.createElement('div');p.className='prog';p.innerHTML='<div class="prog-f"></div>';w.appendChild(p);g.appendChild(w);
+  });
+  var avg=0;deck.forEach(function(id){avg+=getCard(id).c;});
+  document.getElementById('avg-el').textContent=deck.length?(avg/deck.length).toFixed(1):'3.6';
+}
+
+/* ===== تم‌ها ===== */
+var THEMES=[
+{id:'royal',n:'آبی سلطنتی',ic:'🏰',cost:0},
+{id:'forest',n:'جنگل',ic:'🌳',cost:200},
+{id:'ice',n:'یخچال',ic:'❄️',cost:300},
+{id:'night',n:'شب جادویی',ic:'🌙',cost:400}
+];
+function renderShop(){
+  var tb=document.getElementById('theme-box');tb.innerHTML='';
+  var cur=LS.get('mt_theme')||'royal';
+  var unl=jget('mt_themes',['royal']);
+  THEMES.forEach(function(t){
+    var isCur=cur===t.id,isUnl=unl.indexOf(t.id)!==-1||t.cost===0;
+    var d=document.createElement('div');d.className='item'+(isCur?' theme':'');
+    d.innerHTML='<div class="ic">'+t.ic+'</div><div class="inf">'+t.n+'<div class="sub">'+(isCur?'✅ فعال':(isUnl?'انتخاب':t.cost+' 🪙'))+'</div></div><button class="btn"'+(isCur?' disabled':'')+'>'+(isCur?'فعال':(isUnl?'انتخاب':'خرید'))+'</button>';
+    if(!isCur)d.querySelector('.btn').onclick=function(){
+      if(!isUnl){if(tok<t.cost){toast('❗ سکه کافی نیست');return;}tok-=t.cost;unl.push(t.id);LS.set('mt_themes',JSON.stringify(unl));saveAll();updateUI();}
+      LS.set('mt_theme',t.id);renderShop();toast('🎨 تم عوض شد!');updateUI();
+    };
+    tb.appendChild(d);
+  });
+}
+document.getElementById('shop-buy').onclick=function(){
+  if(tok<50){toast('❗ سکه کافی نیست');return;}
+  tok-=50;tr+=25;saveAll();updateUI();toast('🎉 +۲۵ جام!');beep([600,900],.1);
+};
+
+/* ===== رخدادها ===== */
+function renderEvents(){
+  document.getElementById('rank-txt').textContent='شما در '+curArena().n+' با '+tr+' 🏆 هستید.';
+}
+
+/* ===== قبیله ===== */
+document.getElementById('clan-btn').onclick=function(){
+  var n=(document.getElementById('clan-inp').value||'').trim();
+  if(!n){toast('❗ نام قبیله را وارد کن');return;}
+  LS.set('mt_clan','🛡️ '+n);
+  if(!clanBonus){clanBonus=true;LS.set('mt_clan_bonus','1');tok+=100;saveAll();toast('🎉 +۱۰۰ توکن بابت عضویت در قبیله!');}
+  else toast('✅ عضو قبیله شدی');
+  updateUI();
+};
+
+/* ===== ماموریت‌ها، شبکه‌های اجتماعی، دعوت، کد تخفیف، ارتقا ===== */
+var SOCS=[
+{id:'tg',n:'کانال تلگرام',ic:'✈️',u:'https://t.me/MOUSETOKN',col:'#0088cc'},
+{id:'ig',n:'اینستاگرام',ic:'📷',u:'https://www.instagram.com/mousetokn?avpt=MXNtaTEwcW1oY2s0NQ==',col:'#e1306c'},
+{id:'yt',n:'یوتیوب',ic:'▶️',u:'https://www.youtube.com/@MOUSETOKN',col:'#ff0000'},
+{id:'x',n:'توییتر (X)',ic:'𝕏',u:'https://x.com/MOUSETOKN',col:'#000'}
+];
+function openLink(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink){Telegram.WebApp.openLink(u);return;}}catch(e){}window.open(u,'_blank');}
+
+function openMissions(){
+  document.getElementById('upg-panel').classList.add('on');
+  document.getElementById('upg-title').textContent='🎯 ماموریت‌ها و ارتقاها';
+  renderUpgPanel();
+}
+function renderUpgPanel(){
+  document.getElementById('upg-tok').textContent=tok;
+  loadMission();
+  var list=document.getElementById('upg-list');list.innerHTML='';
+
+  /* ۱) ماموریت روزانه */
+  list.insertAdjacentHTML('beforeend','<div class="sec">📅 ماموریت روزانه</div>');
+  var canClaim=mission.wins>=3&&!mission.claimed;
+  var mdiv=document.createElement('div');mdiv.className='item mis';
+  mdiv.innerHTML='<div class="ic">🎯</div><div class="inf">۳ برد در امروز ('+Math.min(3,mission.wins)+'/3)<div class="sub">پاداش: ۱۰۰ توکن</div></div><button class="btn g"'+(canClaim?'':' disabled')+'>'+(mission.claimed?'✅':(canClaim?'🎁 دریافت':'۱۰۰ 🪙'))+'</button>';
+  if(canClaim)mdiv.querySelector('.btn').onclick=function(){mission.claimed=true;LS.set('mt_mission',JSON.stringify(mission));tok+=100;saveAll();updateUI();toast('🎉 +۱۰۰ توکن بابت ماموریت روزانه!');beep([600,900],.12);renderUpgPanel();};
+  list.appendChild(mdiv);
+
+  /* ۲) شبکه‌های اجتماعی */
+  list.insertAdjacentHTML('beforeend','<div class="sec">🌐 ماموریت‌های شبکه‌های اجتماعی (هرکدام ۱۰۰ توکن)</div>');
+  SOCS.forEach(function(s){
+    var done=!!socialClaimed[s.id];
+    var d=document.createElement('div');d.className='item'+(done?' ach':'');
+    d.innerHTML='<div class="ic" style="width:28px;height:28px;border-radius:50%;background:'+s.col+';display:flex;align-items:center;justify-content:center;font-size:14px">'+s.ic+'</div><div class="inf">'+s.n+'<div class="sub">'+(done?'✅ عضو شده‌اید':'عضویت + ۱۰۰ توکن')+'</div></div><button class="btn"'+(done?' disabled':'')+'>'+(done?'✅':'+۱۰۰')+'</button>';
+    if(!done)d.querySelector('.btn').onclick=function(){openLink(s.u);socialClaimed[s.id]=1;tok+=100;saveAll();updateUI();toast('🎉 +۱۰۰ توکن بابت عضویت!');beep([600,900],.12);renderUpgPanel();};
+    list.appendChild(d);
+  });
+
+  /* ۳) دعوت دوستان */
+  list.insertAdjacentHTML('beforeend','<div class="sec">🎁 دعوت دوستان (+۲۰۰ توکن)</div>');
+  var code=LS.get('mt_rc');
+  if(!code){var ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<6;i++)s+=ch[Math.floor(Math.random()*ch.length)];code=s;LS.set('mt_rc',code);}
+  var link=location.origin+location.pathname+'?ref='+code;
+  var rdiv=document.createElement('div');rdiv.className='item';
+  rdiv.innerHTML='<div class="ic">🔑</div><div class="inf">کد دعوت تو: <span style="color:#80deea;letter-spacing:2px">'+code+'</span><div class="sub" style="word-break:break-all">'+link+'</div></div><button class="btn g">📤 اشتراک</button>';
+  rdiv.querySelector('.btn').onclick=function(){
+    var txt='🐭🎮 بیا آرنای موش‌ها! با لینک من بیا و ۲۰۰ توکن هدیه بگیر:\n'+link;
+    if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink){Telegram.WebApp.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(txt));}
+    else if(navigator.share)navigator.share({title:'MOUSETokin',text:txt,url:link}).catch(function(){});
+    else{try{navigator.clipboard.writeText(txt);toast('📋 لینک کپی شد!');}catch(e){prompt('کپی:',link);}}
+  };
+  list.appendChild(rdiv);
+
+  /* ۴) کد تخفیف */
+  list.insertAdjacentHTML('beforeend','<div class="sec">🎟️ کد تخفیف</div>');
+  var pdiv=document.createElement('div');pdiv.className='box';
+  pdiv.innerHTML='<p>کد را وارد کن و توکن هدیه بگیر:</p><input id="promo-inp" placeholder="مثلاً WELCOME500"><button class="btn y" id="promo-btn" style="width:100%;margin-top:6px">فعال کردن کد</button>';
+  list.appendChild(pdiv);
+  document.getElementById('promo-btn').onclick=function(){
+    var c=(document.getElementById('promo-inp').value||'').trim().toUpperCase();
+    if(!c){toast('❗ کد را وارد کن');return;}
+    var valid={WELCOME500:500,MOUSEKING:2000,SPRING:1000};
+    if(valid[c]){tok+=valid[c];saveAll();updateUI();toast('🎉 +'+valid[c]+' توکن!');beep([600,900],.12);renderUpgPanel();}
+    else toast('❌ کد نامعتبر است');
+  };
+
+  /* ۵) ارتقاها */
+  list.insertAdjacentHTML('beforeend','<div class="sec">⬆️ ارتقاها</div>');
+  UPGS.forEach(function(u){
+    var lv=upgLv(u.id),cost=upgCost(u,lv),max=lv>=u.ml,can=tok>=cost&&!max;
+    var d=document.createElement('div');d.className='item';
+    d.innerHTML='<div class="ic">'+u.ic+'</div><div class="inf">'+u.n+' (سطح '+lv+'/'+u.ml+')<div class="sub">'+u.ef+' در هر سطح</div></div><button class="btn"'+(can?'':' disabled')+'>'+(max?'حداکثر':cost+' 🪙')+'</button>';
+    if(can)d.querySelector('.btn').onclick=function(){tok-=cost;upg[u.id]=lv+1;saveAll();updateUI();toast('✅ ارتقا انجام شد');beep([600,900],.1);renderUpgPanel();};
+    list.appendChild(d);
+  });
+}
+document.getElementById('btn-missions').onclick=openMissions;
+document.getElementById('btn-upg').onclick=openMissions;
+document.getElementById('btn-upg2').onclick=openMissions;
+document.getElementById('upg-close').onclick=function(){document.getElementById('upg-panel').classList.remove('on');};
+document.getElementById('btn-sound').onclick=function(){snd=!snd;this.textContent=snd?'🔊':'🔇';if(snd)beep([600,800],.1);};
+
+/* ===== برداشت TON ===== */
+function renderWithdraw(){
+  var b=document.getElementById('wd-body');
+  if(tok<5000){b.innerHTML='<div class="box"><h3>💸 برداشت TON</h3><p style="color:#ff8a80">حداقل برداشت ۵,۰۰۰ توکن است.</p><p>موجودی فعلی: <b>'+tok+'</b> توکن</p></div>';return;}
+  b.innerHTML='<div class="box"><h3>💸 برداشت TON</h3><p>موجودی: <b>'+tok+'</b> توکن</p><input type="number" id="wd-amt" value="5000" min="5000" max="'+tok+'"><button class="btn y" id="wd-go" style="width:100%;margin-top:6px">ارسال درخواست برداشت</button></div>';
+  document.getElementById('wd-go').onclick=function(){
+    var amt=parseInt(document.getElementById('wd-amt').value,10);
+    if(isNaN(amt)||amt<5000){toast('❗ حداقل ۵,۰۰۰ توکن');return;}
+    if(amt>tok){toast('❗ موجودی کافی نیست');return;}
+    tok-=amt;saveAll();updateUI();toast('✅ درخواست '+amt+' توکن ثبت شد');renderWithdraw();
+  };
+}
+document.getElementById('btn-withdraw').onclick=function(){document.getElementById('wd-panel').classList.add('on');renderWithdraw();};
+document.getElementById('wd-close').onclick=function(){document.getElementById('wd-panel').classList.remove('on');};
+
+/* ===== تب‌ها ===== */
+document.querySelectorAll('.ntab').forEach(function(b){b.onclick=function(){showScreen(b.getAttribute('data-t'));};});
+document.getElementById('btn-col').onclick=function(){showScreen('col');};
+document.getElementById('col-back').onclick=function(){showScreen('lobby');};
+
+/* ===== نبرد ===== */
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var game=null,lastT=0,bgT=0,sel=null,hand=[],nextC=null,queue=[];
+function resize(){var w=document.querySelector('.bwrap-c');if(!w)return;cv.width=w.clientWidth||window.innerWidth;cv.height=w.clientHeight||(window.innerHeight-170);var cf=document.getElementById('conf');if(cf){cf.width=cv.width;cf.height=cv.height;}if(game)updateLanes();}
+function arenaRect(){var w=cv.width,h=cv.height,aw=Math.min(w*.86,h*.64),ah=h*.93;return{x:(w-aw)/2,y:(h-ah)/2,w:aw,h:ah};}
+function updateLanes(){var r=arenaRect();game.lanes=[r.x+r.w*.27,r.x+r.w*.73];game.towerE.x=r.x+r.w/2;game.towerE.y=r.y+r.h*.13;game.towerM.x=r.x+r.w/2;game.towerM.y=r.y+r.h*.87;game.defs.forEach(function(d){d.x=game.lanes[d.lane];d.y=d.side==='e'?r.y+r.h*.27:r.y+r.h*.73;});}
+function shuffle(){var v=deck.filter(function(id){return isUnlocked(getCard(id));});if(v.length<4)v=unlockedCards().slice(0,8).map(function(c){return c.id;});queue=v.slice().sort(function(){return Math.random()-.5;});hand=queue.splice(0,4);nextC=queue.shift();}
+function startBattle(opp){
+  sanitizeDeck();showScreen('battle');document.getElementById('ov').classList.remove('show');resize();
+  var r=arenaRect(),bonus=1+Math.min(1.5,tr/1000);
+  game={run:true,pause:false,t:150,en:5,ee:5,units:[],projs:[],fx:[],lanes:[r.x+r.w*.27,r.x+r.w*.73],
+    towerE:{x:r.x+r.w/2,y:r.y+r.h*.13,hp:Math.round(2400*bonus),max:Math.round(2400*bonus),side:'e',self:false,st:0},
+    towerM:{x:r.x+r.w/2,y:r.y+r.h*.87,hp:Math.round(2400*upgMult('chp')),max:Math.round(2400*upgMult('chp')),side:'m',self:false,st:0},defs:[]};
+  ['e','m'].forEach(function(s){[0,1].forEach(function(l){var hp=s==='e'?Math.round(1500*bonus):Math.round(1500*upgMult('dhp'));game.defs.push({side:s,lane:l,x:game.lanes[l],y:0,hp:hp,max:hp,alive:true,ct:0,dmg:s==='e'?55*bonus:55*upgMult('ddmg'),r:19});});});
+  updateLanes();shuffle();sel=null;renderHand();updateElix();bgT=0;
+  document.getElementById('en-name').textContent='👹 '+(opp?opp.name:'Asgard'+(100+Math.floor(Math.random()*900)));
+  lastT=performance.now();requestAnimationFrame(loop);
+}
+function renderHand(){
+  var row=document.getElementById('hrow');row.innerHTML='';
+  hand.forEach(function(id){
+    var c=getCard(id),can=game&&game.en>=c.c;
+    var d=document.createElement('div');d.className='hslot'+(c.leg?' leg':'')+(sel===id?' sel':'')+(can?'':' dis');
+    d.innerHTML='<div class="drop">'+c.c+'</div>'+c.svg;
+    d.onclick=function(){if(!game||!game.run)return;if(game.en<c.c){toast('⚡ الیکسیر کافی نیست');return;}sel=sel===id?null:id;renderHand();};
+    row.appendChild(d);
+  });
+  if(nextC){var nc=getCard(nextC);var n=document.createElement('div');n.className='next';n.innerHTML=nc.svg;row.appendChild(n);}
+}
+function updateElix(){var b=document.getElementById('ebar');if(!b)return;if(b.children.length!==10){b.innerHTML='';for(var i=0;i<10;i++){var s=document.createElement('div');s.className='eseg';b.appendChild(s);}}var v=game?Math.floor(game.en):5;for(var i=0;i<10;i++)b.children[i].className='eseg'+(i<v?' on':'');}
+function cycle(id){var i=hand.indexOf(id);if(i!==-1)hand.splice(i,1);if(nextC){hand.push(nextC);queue.push(id);nextC=queue.shift();}else hand.push(id);sel=null;renderHand();}
+function spawn(def,side,lx,ox,oy){var r=arenaRect(),by=side==='m'?r.y+r.h*.82:r.y+r.h*.18;var hm=side==='m'?upgMult('uhp'):1;game.units.push({def:def,side:side,lx:lx,x:lx+(ox||0),y:by+(oy||0),hp:Math.round(def.hp*hm),max:Math.round(def.hp*hm),ct:0,st:0,r:def.r||12});}
+function cast(def,x,y){
+  game.fx.push({x:x,y:y,r:def.rad,life:.5,max:.5});var dmg=def.dmg*upgMult('udmg');
+  game.units.forEach(function(u){if(u.side==='e'&&Math.hypot(u.x-x,u.y-y)<def.rad){u.hp-=dmg;if(def.slow)u.st=def.slowD||3;}});
+  game.defs.forEach(function(d){if(d.side==='e'&&d.alive&&Math.hypot(d.x-x,d.y-y)<def.rad)d.hp-=dmg;});
+  if(game.towerE.hp>0&&Math.hypot(game.towerE.x-x,game.towerE.y-y)<def.rad+20)game.towerE.hp-=dmg;
+  beep([220,120],.15);
+}
+cv.addEventListener('pointerdown',function(e){
+  if(!game||!game.run||!sel)return;
+  var rc=cv.getBoundingClientRect(),px=e.clientX-rc.left,py=e.clientY-rc.top;
+  var def=getCard(sel),ar=arenaRect();
+  if(def.spell){if(game.en>=def.c){game.en-=def.c;cast(def,px,py);cycle(def.id);updateElix();}return;}
+  if(py<ar.y+ar.h*.5){toast('⬇️ در نیمه خودت بزن');return;}
+  if(game.en>=def.c){
+    game.en-=def.c;var lx=Math.abs(px-game.lanes[0])<Math.abs(px-game.lanes[1])?game.lanes[0]:game.lanes[1];
+    var n=def.cnt||1;if(n===1)spawn(def,'m',lx,0,0);else{spawn(def,'m',lx,-16,0);spawn(def,'m',lx,16,0);spawn(def,'m',lx,0,-14);}
+    beep([380,600],.1);cycle(def.id);updateElix();
+  }
+});
+function aiTick(dt){
+  if(!game||!game.run)return;game._ai=(game._ai||0)+dt;if(game._ai<1.2)return;game._ai=0;
+  var pool=CARDS.filter(function(c){return c.ar<=curArena().id+1;});
+  var leg=pool.filter(function(c){return c.leg&&c.c<=game.ee;});
+  if(leg.length&&Math.random()<.12){var p=leg[0];game.ee-=p.c;spawn(p,'e',game.lanes[Math.random()<.5?0:1],0,0);return;}
+  var aff=pool.filter(function(c){return !c.spell&&!c.leg&&c.c<=game.ee;});if(!aff.length)return;
+  var p=aff[Math.floor(Math.random()*aff.length)];game.ee-=p.c;spawn(p,'e',game.lanes[Math.random()<.5?0:1],0,0);
+}
+function update(dt){
+  if(!game||!game.run||game.pause)return;
+  bgT+=dt;game.t-=dt;if(game.t<=0)return finish('draw');
+  var m=Math.floor(game.t/60),s=Math.floor(game.t%60);
+  document.getElementById('btimer').textContent=m+':'+(s<10?'0':'')+s;
+  game.en=Math.min(10,game.en+dt*.75);game.ee=Math.min(10,game.ee+dt*.72);
+  updateElix();
+  if(Math.floor(game.en)!==game._ef){game._ef=Math.floor(game.en);renderHand();}
+  aiTick(dt);
+  game.defs.forEach(function(d){
+    if(!d.alive)return;d.ct-=dt;if(d.ct>0)return;
+    var tg=null,md=1e9;
+    game.units.forEach(function(u){if(u.side===d.side||u.hp<=0)return;var dd=Math.hypot(u.x-d.x,u.y-d.y);if(dd<180&&dd<md){md=dd;tg=u;}});
+    if(tg){d.ct=.85;game.projs.push({x:d.x,y:d.y,tg:tg,sp:420,dmg:d.dmg,side:d.side});sfxHit();}
+  });
+  ['towerM','towerE'].forEach(function(k){
+    var t=game[k];if(!t.self)return;t.st-=dt;if(t.st>0)return;
+    var tg=null,md=1e9;
+    game.units.forEach(function(u){if(u.side===t.side||u.hp<=0)return;var dd=Math.hypot(u.x-t.x,u.y-t.y);if(dd<220&&dd<md){md=dd;tg=u;}});
+    if(tg){t.st=.9;game.projs.push({x:t.x,y:t.y,tg:tg,sp:520,dmg:t.side==='m'?85*upgMult('cdmg'):85,side:t.side});sfxHit();}
+  });
+  for(var i=game.projs.length-1;i>=0;i--){
+    var p=game.projs[i],t=p.tg;
+    if(!t||t.hp<=0||t.alive===false){game.projs.splice(i,1);continue;}
+    var dx=t.x-p.x,dy=t.y-p.y,ds=Math.hypot(dx,dy),st=p.sp*dt;
+    if(ds<=st+6){t.hp-=p.dmg;game.projs.splice(i,1);}else{p.x+=dx/ds*st;p.y+=dy/ds*st;}
+  }
+  game.units.forEach(function(u){
+    if(u.hp<=0)return;
+    if(u.def.regen)u.hp=Math.min(u.max,u.hp+u.def.regen*dt);
+    if(u.st>0)u.st-=dt;var sf=u.st>0?(u.def.slow||.55):1;
+    var tt=u.side==='m'?game.towerE:game.towerM,dir=u.side==='m'?-1:1,cands=[];
+    game.units.forEach(function(o){if(o.side!==u.side&&o.hp>0){var d=Math.hypot(o.x-u.x,o.y-u.y);if(d<=u.def.rg+24)cands.push({t:o,d:d,isU:true});}});
+    game.defs.forEach(function(df){if(df.side!==u.side&&df.alive&&df.hp>0){var d=Math.hypot(df.x-u.x,df.y-u.y);if(d<=u.def.rg+df.r+8)cands.push({t:df,d:d,isU:false});}});
+    if(tt.hp>0){var dt2=Math.hypot(tt.x-u.x,tt.y-u.y);if(dt2<=u.def.rg+36)cands.push({t:tt,d:dt2,isU:false});}
+    var tg=null,best=1e9,isU=false;cands.forEach(function(c){if(c.d<best){best=c.d;tg=c.t;isU=c.isU;}});
+    if(tg){
+      u.ct-=dt*sf;
+      if(u.ct<=0){
+        u.ct=u.def.ar2;var dm=1;if(u.def.vsS&&!isU)dm=u.def.vsS;if(u.side==='m')dm*=upgMult('udmg');
+        var bd=u.def.dmg*dm;
+        if(u.def.spl){game.fx.push({x:tg.x,y:tg.y,r:u.def.spl,life:.25,max:.25});game.units.forEach(function(o){if(o.side!==u.side&&o.hp>0&&Math.hypot(o.x-tg.x,o.y-tg.y)<u.def.spl)o.hp-=bd;});tg.hp-=bd*.8;}
+        else if(u.def.chain){tg.hp-=bd;var used=[tg],lh=tg;for(var ci=0;ci<u.def.chain-1;ci++){var nt=null,nd=1e9;game.units.forEach(function(o){if(o.side!==u.side&&o.hp>0&&used.indexOf(o)===-1){var d=Math.hypot(o.x-lh.x,o.y-lh.y);if(d<90&&d<nd){nd=d;nt=o;}});if(!nt)break;nt.hp-=bd*.5;used.push(nt);lh=nt;}}
+        else tg.hp-=bd;
+        if(u.def.slow&&tg.hp>0)tg.st=u.def.slowD||2;
+        sfxHit();
+      }
+    }else{
+      var ar=arenaRect(),ry=ar.y+ar.h*.5;
+      if(Math.abs(u.x-u.lx)>4&&Math.abs(u.y-ry)<40)u.x+=(u.lx-u.x)*Math.min(1,dt*4);
+      u.y+=dir*u.def.sp*dt*sf;
+    }
+  });
+  game.units=game.units.filter(function(u){return u.hp>0;});
+  game.fx.forEach(function(f){f.life-=dt;});game.fx=game.fx.filter(function(f){return f.life>0;});
+  game.defs.forEach(function(d){if(d.alive&&d.hp<=0){d.alive=false;var t=d.side==='m'?game.towerM:game.towerE;t.self=true;beep([220,110],.2);}});
+  if(game.towerE.hp<=0)finish('win');else if(game.towerM.hp<=0)finish('lose');
+}
+function drawBg(){
+  var w=cv.width,h=cv.height,a=curArena();ctx.fillStyle='#141226';ctx.fillRect(0,0,w,h);
+  var r=arenaRect(),ax=r.x,ay=r.y,aw=r.w,ah=r.h;
+  ctx.fillStyle='#26242e';ctx.fillRect(ax-12,ay-10,aw+24,ah+20);
+  var cols=8,rows=14,tw=aw/cols,th=ah/rows;
+  for(var i=0;i<rows;i++)for(var j=0;j<cols;j++){ctx.fillStyle=((i+j)%2===0)?a.fa:a.fb;ctx.fillRect(ax+j*tw,ay+i*th,tw+1,th+1);}
+  var rh=ah*.075,ry=ay+ah/2-rh/2;
+  ctx.fillStyle=a.rv;ctx.fillRect(ax,ry,aw,rh);
+  ctx.strokeStyle=a.rl;ctx.lineWidth=1.5;ctx.beginPath();
+  for(var x=ax;x<=ax+aw;x+=8){var yy=ry+rh/2+Math.sin(x*.06+bgT*40)*2;if(x===ax)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}
+  ctx.stroke();
+  game.lanes.forEach(function(lx){ctx.fillStyle=a.br;ctx.fillRect(lx-20,ry-6,40,rh+12);});
+}
+function drawTower(t,isE){
+  var x=t.x,y=t.y,c1=isE?'#b73434':'#2b68a8',c2=isE?'#e53935':'#1e88e5';
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+18,36,11,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=c1;ctx.fillRect(x-25,y-38,50,42);
+  ctx.fillStyle='#dcd8cc';ctx.fillRect(x-28,y-44,56,8);
+  ctx.fillStyle=c2;ctx.fillRect(x-28,y-58,56,10);
+  ctx.beginPath();ctx.moveTo(x-16,y-58);ctx.lineTo(x-12,y-70);ctx.lineTo(x,y-74);ctx.lineTo(x+12,y-70);ctx.lineTo(x+16,y-58);ctx.closePath();ctx.fill();
+  var bw=62,bh=6,by=y-80;ctx.fillStyle='#000';ctx.fillRect(x-bw/2-1,by-1,bw+2,bh+2);
+  ctx.fillStyle=isE?'#ef5350':'#29b6f6';ctx.fillRect(x-bw/2,by,bw*Math.max(0,t.hp/t.max),bh);
+  ctx.fillStyle='#fff';ctx.font='bold 10px Tahoma';ctx.textAlign='center';ctx.fillText(Math.max(0,Math.round(t.hp)),x,by+5);
+  if(t.self){ctx.strokeStyle='rgba(255,235,59,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+18,46,15,0,0,Math.PI*2);ctx.stroke();}
+}
+function drawDef(d){
+  if(!d.alive){ctx.fillStyle='#3a3a42';ctx.fillRect(d.x-15,d.y-8,30,14);return;}
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(d.x,d.y+14,22,7,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=d.side==='m'?'#2b68a8':'#a83b3b';ctx.fillRect(d.x-17,d.y-26,34,30);
+  ctx.fillStyle=d.side==='m'?'#2196f3':'#e53935';ctx.beginPath();ctx.moveTo(d.x-19,d.y-26);ctx.lineTo(d.x+19,d.y-26);ctx.lineTo(d.x,d.y-40);ctx.closePath();ctx.fill();
+  var bw=42,by=d.y-52;ctx.fillStyle='#000';ctx.fillRect(d.x-bw/2-1,by-1,bw+2,7);
+  ctx.fillStyle=d.side==='m'?'#29b6f6':'#ef5350';ctx.fillRect(d.x-bw/2,by,bw*Math.max(0,d.hp/d.max),5);
+  ctx.fillStyle='#fff';ctx.font='bold 9px Tahoma';ctx.textAlign='center';ctx.fillText(Math.round(Math.max(0,d.hp)),d.x,by+4);
+}
+function drawUnits(){
+  game.units.forEach(function(u){
+    ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(u.x,u.y+u.r*.8,u.r,u.r*.4,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(u.x,u.y,u.r,0,Math.PI*2);ctx.fillStyle=u.def.col;ctx.fill();
+    ctx.strokeStyle=u.side==='m'?'#42a5f5':'#ef5350';ctx.lineWidth=2;ctx.stroke();
+    var bw=26,by=u.y-u.r-8;ctx.fillStyle='#000';ctx.fillRect(u.x-bw/2,by,bw,3);
+    ctx.fillStyle=u.side==='m'?'#4caf50':'#ff1744';ctx.fillRect(u.x-bw/2,by,bw*Math.max(0,u.hp/u.max),3);
+  });
+}
+function draw(){
+  if(!game)return;drawBg();game.defs.forEach(drawDef);drawTower(game.towerE,true);drawTower(game.towerM,false);
+  game.fx.forEach(function(f){var al=f.life/f.max;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1.2-al*.4),0,Math.PI*2);ctx.fillStyle='rgba(255,152,0,'+(al*.5)+')';ctx.fill();});
+  game.projs.forEach(function(p){ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fillStyle=p.side==='m'?'#64b5f6':'#ff8a80';ctx.fill();});
+  drawUnits();
+  var a=curArena(),r=arenaRect();ctx.save();
+  for(var i=0;i<18;i++){
+    var t=bgT*.5+i*1.7,px=r.x+((i*37%100)/100)*r.w,pyt=r.y+((i*53%100)/100)*r.h;
+    if(a.amb==='snow'){pyt=r.y+((pyt-r.y+bgT*30)%r.h);ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(px+Math.sin(t)*6,pyt,2,0,Math.PI*2);ctx.fill();}
+    else if(a.amb==='ember'){pyt=r.y+r.h-((bgT*35+i*20)%r.h);ctx.fillStyle='rgba(255,170,50,.7)';ctx.beginPath();ctx.arc(px,pyt,2.5,0,Math.PI*2);ctx.fill();}
+    else if(a.amb==='star'||a.amb==='gold'||a.amb==='spark'){ctx.fillStyle='rgba(255,240,140,'+(.4+.5*Math.sin(t*3))+')';ctx.beginPath();ctx.arc(px,pyt,2,0,Math.PI*2);ctx.fill();}
+    else{ctx.fillStyle='rgba(120,210,130,.5)';ctx.beginPath();ctx.arc(px+Math.sin(t)*8,pyt+Math.cos(t)*5,2.2,0,Math.PI*2);ctx.fill();}
+  }
+  ctx.restore();
+}
+function loop(now){var dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(game&&game.run){update(dt);draw();requestAnimationFrame(loop);}}
+function finish(res){
+  game.run=false;var ov=document.getElementById('ov'),t=document.getElementById('ov-t'),d=document.getElementById('ov-d'),b=document.getElementById('ov-b');
+  if(res==='win'){
+    stats.w=(stats.w||0)+1;var tg=25+Math.floor(Math.random()*6);tok+=30;tr+=tg;
+    loadMission();mission.wins++;saveAll();updateUI();
+    t.textContent='🏆 پیروزی!';d.textContent='+۳۰ توکن و +'+tg+' جام';beep([523,659,784,1047],.2);ov.classList.add('show');
+  }else if(res==='lose'){
+    stats.l=(stats.l||0)+1;tr=Math.max(0,tr-10);saveAll();updateUI();
+    t.textContent='💀 شکست';d.textContent='-۱۰ جام';beep([420,330,260,170],.25);ov.classList.add('show');
+  }else{t.textContent='⏱️ مساوی';d.textContent='+۱۵ توکن';tok+=15;saveAll();updateUI();ov.classList.add('show');}
+  b.textContent='نبرد بعدی';b.onclick=function(){startBattle();};
+}
+document.getElementById('btn-battle').onclick=function(){startBattle();};
+document.getElementById('b-exit').onclick=function(){if(game)game.run=false;document.getElementById('ov').classList.remove('show');showScreen('lobby');};
+document.getElementById('ov-back').onclick=function(){if(game)game.run=false;document.getElementById('ov').classList.remove('show');showScreen('lobby');};
+document.getElementById('pvp-btn').onclick=function(){startBattle({name:'PvP_'+Math.floor(Math.random()*999)});};
+
+/* ===== لینک دعوت ورودی ===== */
+(function(){
+  try{
+    var p=new URLSearchParams(location.search),ref=p.get('ref');
+    if(!ref)return;if(LS.get('mt_ref_done')==='1')return;
+    if(!/^[A-Z0-9]{4,10}$/i.test(ref))return;
+    tok+=200;LS.set('mt_ref_done','1');saveAll();updateUI();
+    setTimeout(function(){toast('🎉 +۲۰۰ توکن بابت دعوت دوست!');},600);
+    try{history.replaceState({},'',location.pathname);}catch(e){}
+  }catch(e){}
+})();
+
+sanitizeDeck();updateUI();resize();
+window.addEventListener('resize',function(){if(document.getElementById('battle').classList.contains('on'))resize();});
+</script>
+</body>
+</html>
